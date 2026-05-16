@@ -1,9 +1,10 @@
 // include router here 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from "axios"
 
 function Login() {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         email: "",
         password: ""
@@ -64,6 +65,7 @@ function Login() {
                 );
                 console.log(verifyResponse)
                 setSuccessMessage("Login successful!");
+                navigate("/dashboard")
             }
         }
         catch (error) {
@@ -83,12 +85,12 @@ function Login() {
         <div className="relative min-h-screen bg-[#0f172a] text-white flex">
 
             {/* Top Right Sign Up Link */}
-            <Link
+            {/* <Link
                 to="/register"
                 className="absolute top-4 right-4 hidden md:block text-white md:top-8 md:right-8"
             >
                 Sign Up
-            </Link>
+            </Link> */}
 
             {/* Left Section */}
             <div className="hidden lg:flex w-1/2 items-center justify-center border-r border-white/10">
