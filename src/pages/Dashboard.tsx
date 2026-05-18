@@ -1,33 +1,44 @@
 import StatCard from "@/components/dashboard/StatCard"
 
-const stats = [
-  {
-    title: "Today's Revenue",
-    value: "₹48,200",
-    description: "Fresh produce sales increased today",
-    growth: "+12.4%",
-  },
-  {
-    title: "Orders Delivered",
-    value: "326",
-    description: "Completed vegetable deliveries",
-    growth: "+8.1%",
-  },
-  {
-    title: "Active Customers",
-    value: "1,284",
-    description: "Returning healthy food buyers",
-    growth: "+5.7%",
-  },
-  {
-    title: "Low Stock Items",
-    value: "18",
-    description: "Restock fruits and vegetables soon",
-    growth: "-2.3%",
-  },
-]
+// make all values growth to zero initial stste
 
+const stats = [
+    {
+        title: "Today's Revenue",
+        value: "0",
+        description: "Fresh produce sales increased today",
+        growth: "0",
+    },
+    {
+        title: "Orders Delivered",
+        value: "0",
+        description: "Completed vegetable deliveries",
+        growth: "0",
+    },
+    {
+        title: "Active Customers",
+        value: "0",
+        description: "Returning healthy food buyers",
+        growth: "0",
+    },
+    {
+        title: "Low Stock Items",
+        value: "0",
+        description: "Restock fruits and vegetables soon",
+        growth: "0",
+    },
+]
+import { useQuery } from "@tanstack/react-query";
 function Dashboard() {
+    const { data, isLoading } = useQuery({
+        initialData: stats,
+        queryKey: ['dashboard'],
+        queryFn: () => fetch('http://localhost:3000/api/dashboard').then(res => res.json())
+
+    })
+    if(isLoading) {
+        return <h1>Loading...</h1>
+    }
     return (
         <div className="space-y-8">
 
@@ -44,16 +55,15 @@ function Dashboard() {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-
-                {stats.map((stat) => (
-                    <StatCard
-                        key={stat.title}
-                        title={stat.title}
-                        value={stat.value}
-                        description={stat.description}
-                        growth={stat.growth}
-                    />
-                ))}
+            {data?.map((stat: any) => (
+                <StatCard
+                    key={stat.title}
+                    title={stat.title}
+                    value={stat.value}
+                    description={stat.description}
+                    growth={stat.growth}
+                />
+            ))}
 
             </div>
 

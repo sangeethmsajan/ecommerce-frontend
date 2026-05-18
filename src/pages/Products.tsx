@@ -1,37 +1,55 @@
-const products = [
-  {
-    id: 1,
-    name: "Fresh Tomato",
-    category: "Vegetable",
-    price: "₹40 / kg",
-    stock: 120,
-    status: "In Stock",
-    image:
-      "https://images.unsplash.com/photo-1546094096-0df4bcaaa337",
-  },
-  {
-    id: 2,
-    name: "Organic Banana",
-    category: "Fruit",
-    price: "₹60 / dozen",
-    stock: 48,
-    status: "Low Stock",
-    image:
-      "https://images.unsplash.com/photo-1574226516831-e1dff420e37f",
-  },
-  {
-    id: 3,
-    name: "Fresh Carrot",
-    category: "Vegetable",
-    price: "₹55 / kg",
-    stock: 200,
-    status: "In Stock",
-    image:
-      "https://images.unsplash.com/photo-1447175008436-054170c2e979",
-  },
-]
+import { useState } from "react"
+
+import ProductsTable from "../features/products/ProductsTable"
+
+import { useProducts } from "../hooks/useProducts"
 
 function Products() {
+
+  // Pagination
+  const [page, setPage] =
+    useState(1)
+
+  const [limit] =
+    useState(10)
+
+  // Search
+  const [search, setSearch] =
+    useState("")
+
+  // Filters
+  const [category, setCategory] =
+    useState("")
+
+  // Sorting
+  const [sortBy, setSortBy] =
+    useState("name")
+
+  const [sortOrder, setSortOrder] =
+    useState<"asc" | "desc">("asc")
+
+  // API Query
+  const {
+    data,
+    isLoading,
+    error,
+  } = useProducts({
+    page,
+    limit,
+    search,
+    category,
+    sortBy,
+    sortOrder,
+  })
+
+  if (error) {
+    return (
+      <div>
+        Failed to load products.
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-8">
 
@@ -39,6 +57,7 @@ function Products() {
       <div className="flex items-center justify-between">
 
         <div>
+
           <h1 className="text-4xl font-bold">
             Products
           </h1>
@@ -46,6 +65,7 @@ function Products() {
           <p className="mt-2 text-slate-400">
             Manage fruits and vegetables inventory.
           </p>
+
         </div>
 
         <button
@@ -65,138 +85,125 @@ function Products() {
 
       </div>
 
+      {/* Future Toolbar */}
+      <div className="flex flex-wrap gap-4">
+
+        {/* Search */}
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(1)
+          }}
+          className="
+            rounded-2xl
+            border
+            border-white/10
+            bg-white/5
+            px-4
+            py-3
+            text-sm
+            outline-none
+            placeholder:text-slate-500
+          "
+        />
+
+        {/* Category */}
+        <select
+          value={category}
+          onChange={(e) => {
+            setCategory(e.target.value)
+            setPage(1)
+          }}
+          className="
+            rounded-2xl
+            border
+            border-white/10
+            bg-white/5
+            px-4
+            py-3
+            text-sm
+            outline-none
+          "
+        >
+
+          <option value="">
+            All Categories
+          </option>
+
+          <option value="Fruit">
+            Fruits
+          </option>
+
+          <option value="Vegetable">
+            Vegetables
+          </option>
+
+        </select>
+
+      </div>
+
       {/* Products Table */}
-      <div
-        className="
-          overflow-hidden
-          rounded-3xl
-          border
-          border-white/10
-          bg-white/5
-        "
-      >
+      <ProductsTable
+        data={data?.data || []}
+        isLoading={isLoading}
+      />
 
-        <div className="w-full overflow-x-auto">
+      {/* Pagination */}
+      <div className="flex items-center justify-between">
 
-          <table className="min-w-[900px]">
+        <p className="text-sm text-slate-400">
 
-            <thead className="border-b border-white/10 bg-white/5">
+          Total Products:
+          {" "}
+          {data?.pagination.total || 0}
 
-              <tr className="text-left text-slate-400">
+        </p>
 
-                <th className="px-6 py-4 font-medium">
-                  Product
-                </th>
+        <div className="flex items-center gap-3">
 
-                <th className="px-6 py-4 font-medium">
-                  Category
-                </th>
+          <button
+            disabled={page === 1}
+            onClick={() =>
+              setPage((prev) => prev - 1)
+            }
+            className="
+              rounded-xl
+              border
+              border-white/10
+              px-4
+              py-2
+              disabled:opacity-50
+            "
+          >
+            Previous
+          </button>
 
-                <th className="px-6 py-4 font-medium">
-                  Price
-                </th>
+          <span className="text-sm">
+            Page {page}
+          </span>
 
-                <th className="px-6 py-4 font-medium">
-                  Stock
-                </th>
-
-                <th className="px-6 py-4 font-medium">
-                  Status
-                </th>
-
-              </tr>
-
-            </thead>
-
-            <tbody>
-
-              {products.map((product) => (
-                <tr
-                  key={product.id}
-                  className="
-                    border-b
-                    border-white/5
-                    transition-all
-                    hover:bg-white/5
-                  "
-                >
-
-                  {/* Product */}
-                  <td className="px-6 py-5">
-
-                    <div className="flex items-center gap-4">
-
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="
-                          h-14
-                          w-14
-                          rounded-2xl
-                          object-cover
-                        "
-                      />
-
-                      <div>
-
-                        <p className="font-medium text-white">
-                          {product.name}
-                        </p>
-
-                        <p className="text-sm text-slate-400">
-                          Product ID #{product.id}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                  </td>
-
-                  {/* Category */}
-                  <td className="px-6 py-5">
-                    {product.category}
-                  </td>
-
-                  {/* Price */}
-                  <td className="px-6 py-5">
-                    {product.price}
-                  </td>
-
-                  {/* Stock */}
-                  <td className="px-6 py-5">
-                    {product.stock}
-                  </td>
-
-                  {/* Status */}
-                  <td className="px-6 py-5">
-
-                    <span
-                      className={`
-                        rounded-full
-                        px-3
-                        py-1
-                        text-sm
-                        font-medium
-                        ${
-                          product.status ===
-                          "In Stock"
-                            ? "bg-emerald-500/15 text-emerald-400"
-                            : "bg-yellow-500/15 text-yellow-400"
-                        }
-                      `}
-                    >
-                      {product.status}
-                    </span>
-
-                  </td>
-
-                </tr>
-              ))}
-
-            </tbody>
-
-          </table>
+          <button
+            disabled={
+              page ===
+              data?.pagination.totalPages
+            }
+            onClick={() =>
+              setPage((prev) => prev + 1)
+            }
+            className="
+              rounded-xl
+              border
+              border-white/10
+              px-4
+              py-2
+              disabled:opacity-50
+            "
+          >
+            Next
+          </button>
 
         </div>
 
